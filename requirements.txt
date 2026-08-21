@@ -1,0 +1,11 @@
+langchain-deepseek
+langchain-core
+langchain-community
+langchain-text-splitters
+faiss-cpu
+fastembed
+onnxruntime
+python-dotenv
+pypdf
+streamlit
+jupyterlab

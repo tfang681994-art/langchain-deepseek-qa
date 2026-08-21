@@ -1,0 +1,19 @@
+# Environment files
+.env
+
+# Python
+__pycache__/
+*.pyc
+
+# Vector store
+vector_store/
+
+# Models
+models/
+
+# Data
+data/
+!data/*.txt
+
+# Jupyter
+.ipynb_checkpoints/

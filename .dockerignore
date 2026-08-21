@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+
+data/
+models/
+vector_store/
+
+.git/
+TROUBLESHOOTING.md
+AGENTS.md
+*.log

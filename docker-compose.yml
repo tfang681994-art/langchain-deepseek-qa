@@ -1,0 +1,57 @@
+services:
+  qa-app:
+    build: .
+    container_name: langchain-qa-app
+    env_file:
+      - .env
+    environment:
+      - HF_ENDPOINT=${HF_ENDPOINT:-https://hf-mirror.com}
+      - FASTEMBED_CACHE_PATH=/app/models
+      - HF_HUB_OFFLINE=1
+      - HF_HUB_DISABLE_TELEMETRY=1
+    volumes:
+      - .:/app
+      - ./data:/app/data
+      - ./vector_store:/app/vector_store
+      - ./models:/app/models
+    command: python main.py
+    stdin_open: true
+    tty: true
+
+  web-app:
+    build: .
+    container_name: langchain-qa-web
+    env_file:
+      - .env
+    environment:
+      - HF_ENDPOINT=${HF_ENDPOINT:-https://hf-mirror.com}
+      - FASTEMBED_CACHE_PATH=/app/models
+      - HF_HUB_OFFLINE=1
+      - HF_HUB_DISABLE_TELEMETRY=1
+    volumes:
+      - .:/app
+      - ./data:/app/data
+      - ./vector_store:/app/vector_store
+      - ./models:/app/models
+    ports:
+      - "8501:8501"
+    command: streamlit run web_app.py --server.port=8501 --server.address=0.0.0.0
+
+  notebook:
+    build: .
+    container_name: langchain-qa-notebook
+    env_file:
+      - .env
+    environment:
+      - HF_ENDPOINT=${HF_ENDPOINT:-https://hf-mirror.com}
+      - FASTEMBED_CACHE_PATH=/app/models
+      - HF_HUB_OFFLINE=1
+      - HF_HUB_DISABLE_TELEMETRY=1
+    volumes:
+      - .:/app
+      - ./data:/app/data
+      - ./vector_store:/app/vector_store
+      - ./models:/app/models
+    ports:
+      - "8888:8888"
+    command: jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root --NotebookApp.token=''
