@@ -11,7 +11,7 @@ from langchain_community.embeddings import FastEmbedEmbeddings
 from langchain_community.vectorstores import FAISS
 from langchain_deepseek import ChatDeepSeek
 
-from main import create_qa_chain, load_or_build_vector_store
+from main import create_qa_chain, refresh_knowledge_base
 
 st.set_page_config(page_title="知识库问答系统", page_icon="📚", layout="centered")
 
@@ -28,7 +28,7 @@ def get_chain_and_retriever():
         st.stop()
 
     embeddings = FastEmbedEmbeddings(model_name="BAAI/bge-small-zh-v1.5")
-    store = load_or_build_vector_store(embeddings)
+    store = refresh_knowledge_base(embeddings)
     retriever = store.as_retriever(search_kwargs={"k": 3})
 
     llm = ChatDeepSeek(

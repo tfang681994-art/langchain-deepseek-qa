@@ -50,7 +50,7 @@ pwsh -Command "docker compose up -d"
 | `notebook` | 8888 | Jupyter Notebook（开发调试用） | `docker compose up -d notebook` |
 
 - 默认使用 **PowerShell 7（pwsh）** 执行构建/运行命令（`pwsh --version` 验证可用性）。
-- 宿主机默认终端为 Windows PowerShell 5.1（`powershell.exe`），如遇编码问题请改用 pwsh。
+- 宿主机默认终端已为 **PowerShell 7（pwsh）**，直接 `powershell` / `pwsh` 即 7.x，默认 UTF-8，可正常管道传中文，无需额外切换。
 
 ## 关键约定
 
@@ -60,7 +60,7 @@ pwsh -Command "docker compose up -d"
 - **改依赖**：修改 `requirements.txt` 后必须重新 `docker compose build`。
 - **embedding 模型**：强制离线模式（`HF_HUB_OFFLINE=1`），只用 `./models` 本地缓存，勿移除该环境变量，否则模型会从网络 fallback 加载导致嵌入质量损坏。
 - **API 密钥**：从 `.env` 读取 `DEEPSEEK_API_KEY`，不要硬编码或打印。
-- **中文输入**：在 PowerShell 5.1 中不要用管道传中文给容器（编码乱码）；PS7（pwsh）默认 UTF-8 可正常管道传中文，但测试脚本方式仍最稳妥。
+- **中文输入**：默认 PowerShell 7（pwsh）即 UTF-8，可正常管道传中文；测试脚本方式仍最稳妥。
 
 ## 验证方式
 

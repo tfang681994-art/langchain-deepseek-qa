@@ -1,11 +1,17 @@
-langchain-deepseek
-langchain-core
-langchain-community
-langchain-text-splitters
+# langchain 生态锁定（精确版本，避免大版本 breaking change）
+langchain-deepseek==1.1.0
+langchain-core==1.6.0
+langchain-community==0.4.2
+langchain-text-splitters==1.1.2
+langchain-openai==1.6.0
+langchain-classic==1.0.8
+
 faiss-cpu
+chromadb
 fastembed
 onnxruntime
 python-dotenv
 pypdf
 streamlit
 jupyterlab
+sqlalchemy

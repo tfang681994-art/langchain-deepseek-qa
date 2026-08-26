@@ -3,11 +3,14 @@ FROM python:3.12-slim
 WORKDIR /app
 
 ENV PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1
+    PIP_TIMEOUT=300 \
+    PIP_RETRIES=5
 
 COPY requirements.txt .
 
-RUN pip install --no-cache-dir --timeout 300 --retries 5 -i https://pypi.tuna.tsinghua.edu.cn/simple -r requirements.txt
+RUN --mount=type=cache,target=/root/.cache/pip,id=qa-pip \
+    pip install -i https://pypi.tuna.tsinghua.edu.cn/simple \
+    -r requirements.txt
 
 COPY . .
 

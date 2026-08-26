@@ -1,4 +1,4 @@
-"""基于 LangChain + DeepSeek 的多文档问答系统"""
+"""基于 LangChain + DeepSeek 的多文档问答系统（Indexing API + Chroma）"""
 
 import os
 import sys
@@ -9,8 +9,9 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from langchain_community.document_loaders import DirectoryLoader, TextLoader, PyPDFLoader
-from langchain_community.embeddings import FastEmbedEmbeddings
-from langchain_community.vectorstores import FAISS
+from langchain_community.vectorstores import Chroma
+from langchain_core.indexing import index
+from langchain_core.indexing import InMemoryRecordManager
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
@@ -19,55 +20,77 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 DATA_DIR = Path("data")
 VECTOR_DIR = Path("vector_store")
+RECORD_DB = "sqlite:///record_manager.sqlite"
+
+loader_txt = DirectoryLoader(
+    str(DATA_DIR),
+    glob="**/*.txt",
+    loader_cls=TextLoader,
+    loader_kwargs={"encoding": "utf-8"},
+)
+loader_md = DirectoryLoader(
+    str(DATA_DIR),
+    glob="**/*.md",
+    loader_cls=TextLoader,
+    loader_kwargs={"encoding": "utf-8"},
+)
+text_splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
 
 
-def load_documents(data_dir: Path = DATA_DIR) -> list:
-    """加载数据目录下的所有文档（支持 txt/md/pdf）"""
-    docs = []
-    for ext in ("*.txt", "*.md"):
-        loader = DirectoryLoader(
-            data_dir,
-            glob=ext,
-            loader_cls=TextLoader,
-            loader_kwargs={"encoding": "utf-8"},
-        )
-        docs.extend(loader.load())
-    for pdf in data_dir.glob("*.pdf"):
+def load_all_documents():
+    """加载所有文档"""
+    docs = loader_txt.load() + loader_md.load()
+    for pdf in DATA_DIR.glob("*.pdf"):
+        from langchain_community.document_loaders import PyPDFLoader
         docs.extend(PyPDFLoader(str(pdf)).load())
     return docs
 
 
-def build_vector_store(docs: list, embeddings, persist_dir: Path = VECTOR_DIR) -> FAISS:
-    """文本分割 + 向量化存储"""
-    splitter = RecursiveCharacterTextSplitter(
-        chunk_size=500,
-        chunk_overlap=50,
-        separators=["\n\n", "\n", "。", "！", "？", " ", ""],
-    )
-    chunks = splitter.split_documents(docs)
-    store = FAISS.from_documents(chunks, embeddings)
-    store.save_local(str(persist_dir))
-    return store
+def refresh_knowledge_base(embeddings):
+    """
+    使用 LangChain Indexing API 智能更新知识库
+    - 新增文档 -> 插入
+    - 修改文档 -> 更新（删除旧切片 + 插入新切片）
+    - 删除文档 -> 移除所有相关切片
+    """
+    print("🔄 开始刷新知识库...")
 
-
-def load_or_build_vector_store(
-    embeddings, persist_dir: Path = VECTOR_DIR
-) -> FAISS:
-    """优先加载已有向量库，否则重建"""
-    index_file = persist_dir / "index.faiss"
-    pkl_file = persist_dir / "index.pkl"
-    if index_file.exists() and pkl_file.exists():
-        return FAISS.load_local(
-            str(persist_dir), embeddings, allow_dangerous_deserialization=True
-        )
-    docs = load_documents()
-    if not docs:
-        print("错误：data 目录下没有找到任何文档（txt/md/pdf）")
+    # 加载 + 分割
+    all_docs = load_all_documents()
+    if not all_docs:
+        print("错误：data 目录下没有找到任何文档")
         sys.exit(1)
-    print(f"已加载 {len(docs)} 个文档，正在构建向量库...")
-    store = build_vector_store(docs, embeddings, persist_dir)
-    print(f"向量库构建完成，已保存到 {persist_dir}")
-    return store
+    print(f"📄 加载了 {len(all_docs)} 个原始文档")
+
+    chunked_docs = text_splitter.split_documents(all_docs)
+    print(f"🧩 分割成了 {len(chunked_docs)} 个文本切片")
+
+    # Chroma 向量库
+    VECTOR_DIR.mkdir(parents=True, exist_ok=True)
+    vectorstore = Chroma(
+        collection_name="knowledge_base",
+        embedding_function=embeddings,
+        persist_directory=str(VECTOR_DIR),
+    )
+
+    # RecordManager（记录文档状态，进程内内存版）
+    record_manager = InMemoryRecordManager(
+        namespace="knowledge_base",
+    )
+
+    # 增量索引
+    result = index(
+        docs_source=chunked_docs,
+        record_manager=record_manager,
+        vector_store=vectorstore,
+        cleanup="incremental",
+        source_id_key="source",
+        force_update=False,
+        key_encoder="blake2b",
+    )
+
+    print(f"✅ 索引完成！{result}")
+    return vectorstore
 
 
 def create_qa_chain(llm, retriever):
@@ -98,20 +121,16 @@ def create_qa_chain(llm, retriever):
 def main():
     api_key = os.getenv("DEEPSEEK_API_KEY")
     if not api_key:
-        print("错误：未设置 DEEPSEEK_API_KEY 环境变量（请在 .env 文件中配置）")
+        print("错误：未设置 DEEPSEEK_API_KEY")
         sys.exit(1)
 
+    from langchain_community.embeddings import FastEmbedEmbeddings
     embeddings = FastEmbedEmbeddings(model_name="BAAI/bge-small-zh-v1.5")
-    store = load_or_build_vector_store(embeddings)
+
+    store = refresh_knowledge_base(embeddings)
     retriever = store.as_retriever(search_kwargs={"k": 3})
 
-    llm = ChatDeepSeek(
-        model="deepseek-chat",
-        api_key=api_key,
-        temperature=0,
-        max_retries=2,
-    )
-
+    llm = ChatDeepSeek(model="deepseek-chat", api_key=api_key, temperature=0)
     chain = create_qa_chain(llm, retriever)
 
     print("\n" + "=" * 50)
