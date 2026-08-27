@@ -67,13 +67,36 @@ def with_seq(d):
 
 
 # 7a. 用透视表画「各月销量按商家」分组柱状图（pyecharts，浏览器内可交互）
-bar = (
-    Bar()
-    .add_xaxis(pivot.index.tolist())
-    .set_global_opts(title_opts=opts.TitleOpts(title="各月销量对比（按商家）"))
-)
+bar = Bar()
+bar.add_xaxis(pivot.index.tolist())
+bar.set_colors(["#4f46e5", "#06b6d4"])  # 调色板：两个商家各一色
 for shop in pivot.columns:
-    bar.add_yaxis(shop, [int(v) for v in pivot[shop].tolist()])
+    bar.add_yaxis(
+        shop,
+        [int(v) for v in pivot[shop].tolist()],
+        bar_width="25%",                  # 柱宽（add_yaxis 参数）
+        gap="30%",                        # 同月份两商家柱间距
+        itemstyle_opts=opts.ItemStyleOpts(
+            opacity=0.9,
+            # border_radius=[6, 6, 0, 0],   # 顶部圆角
+            border_color="#312e81",
+        ),
+    )
+bar.set_series_opts(
+    label_opts=opts.LabelOpts(is_show=True, position="top", color="#333", formatter="{c}"),
+)
+
+bar.set_global_opts(
+    title_opts=opts.TitleOpts(title="各月销量对比（按商家）", pos_left="center"),
+    tooltip_opts=opts.TooltipOpts(trigger="axis", axis_pointer_type="shadow"),
+    xaxis_opts=opts.AxisOpts(name="月份", axislabel_opts=opts.LabelOpts(color="#666")),
+    yaxis_opts=opts.AxisOpts(
+        name="销量",
+        splitline_opts=opts.SplitLineOpts(
+            is_show=True, linestyle_opts=opts.LineStyleOpts(type_="dashed", color="#eee")
+        ),
+    ),
+)
 chart_html = bar.render_embed()  # 返回可在 HTML 中直接嵌入的 <div>+<script>
 
 # 7b. 拼装 HTML（图在前，表格在后，卡片式美化）

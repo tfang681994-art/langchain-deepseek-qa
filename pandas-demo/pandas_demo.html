@@ -27,11 +27,11 @@ tbody tr:hover{background:#e0e7ff}
     
 </head>
 <body >
-    <div id="223e3d86d90640e4b13d8f7ec9c9c966" class="chart-container" style="width:900px; height:500px; "></div>
+    <div id="71c905b6f4c74eeab0fe71f909da43a5" class="chart-container" style="width:900px; height:500px; "></div>
     <script>
-        var chart_223e3d86d90640e4b13d8f7ec9c9c966 = echarts.init(
-            document.getElementById('223e3d86d90640e4b13d8f7ec9c9c966'), 'white', {renderer: 'canvas', locale: 'ZH'});
-        var option_223e3d86d90640e4b13d8f7ec9c9c966 = {
+        var chart_71c905b6f4c74eeab0fe71f909da43a5 = echarts.init(
+            document.getElementById('71c905b6f4c74eeab0fe71f909da43a5'), 'white', {renderer: 'canvas', locale: 'ZH'});
+        var option_71c905b6f4c74eeab0fe71f909da43a5 = {
     "animation": true,
     "animationThreshold": 2000,
     "animationDuration": 1000,
@@ -57,6 +57,7 @@ tbody tr:hover{background:#e0e7ff}
             "showBackground": false,
             "stackStrategy": "samesign",
             "cursor": "pointer",
+            "barWidth": "25%",
             "barMinHeight": 0,
             "barCategoryGap": "20%",
             "barGap": "30%",
@@ -69,9 +70,22 @@ tbody tr:hover{background:#e0e7ff}
             "z": 2,
             "label": {
                 "show": true,
+                "position": "top",
+                "color": "#333",
                 "margin": 8,
+                "formatter": "{c}",
                 "richInheritPlainLabel": true,
                 "valueAnimation": false
+            },
+            "itemStyle": {
+                "borderColor": "#312e81",
+                "opacity": 0.9
+            },
+            "rippleEffect": {
+                "show": true,
+                "brushType": "stroke",
+                "scale": 2.5,
+                "period": 4
             }
         },
         {
@@ -87,6 +101,7 @@ tbody tr:hover{background:#e0e7ff}
             "showBackground": false,
             "stackStrategy": "samesign",
             "cursor": "pointer",
+            "barWidth": "25%",
             "barMinHeight": 0,
             "barCategoryGap": "20%",
             "barGap": "30%",
@@ -99,9 +114,22 @@ tbody tr:hover{background:#e0e7ff}
             "z": 2,
             "label": {
                 "show": true,
+                "position": "top",
+                "color": "#333",
                 "margin": 8,
+                "formatter": "{c}",
                 "richInheritPlainLabel": true,
                 "valueAnimation": false
+            },
+            "itemStyle": {
+                "borderColor": "#312e81",
+                "opacity": 0.9
+            },
+            "rippleEffect": {
+                "show": true,
+                "brushType": "stroke",
+                "scale": 2.5,
+                "period": 4
             }
         }
     ],
@@ -136,10 +164,10 @@ tbody tr:hover{background:#e0e7ff}
     ],
     "tooltip": {
         "show": true,
-        "trigger": "item",
+        "trigger": "axis",
         "triggerOn": "mousemove|click",
         "axisPointer": {
-            "type": "line"
+            "type": "shadow"
         },
         "showContent": true,
         "alwaysShowContent": false,
@@ -160,12 +188,20 @@ tbody tr:hover{background:#e0e7ff}
     },
     "xAxis": [
         {
+            "name": "\u6708\u4efd",
             "show": true,
             "scale": false,
             "nameLocation": "end",
             "nameGap": 15,
             "nameTruncate": {},
             "nameMoveOverlap": true,
+            "axisLabel": {
+                "show": true,
+                "color": "#666",
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
             "inverse": false,
             "offset": 0,
             "splitNumber": 5,
@@ -195,6 +231,7 @@ tbody tr:hover{background:#e0e7ff}
     ],
     "yAxis": [
         {
+            "name": "\u9500\u91cf",
             "show": true,
             "scale": false,
             "nameLocation": "end",
@@ -210,7 +247,9 @@ tbody tr:hover{background:#e0e7ff}
             "splitLine": {
                 "show": true,
                 "lineStyle": {
-                    "show": false
+                    "show": false,
+                    "type": "dashed",
+                    "color": "#eee"
                 }
             },
             "animation": true,
@@ -223,12 +262,17 @@ tbody tr:hover{background:#e0e7ff}
             "animationDelayUpdate": 0
         }
     ],
+    "color": [
+        "#4f46e5",
+        "#06b6d4"
+    ],
     "title": [
         {
             "show": true,
             "text": "\u5404\u6708\u9500\u91cf\u5bf9\u6bd4\uff08\u6309\u5546\u5bb6\uff09",
             "target": "blank",
             "subtarget": "blank",
+            "left": "center",
             "padding": 5,
             "itemGap": 10,
             "textAlign": "auto",
@@ -237,7 +281,7 @@ tbody tr:hover{background:#e0e7ff}
         }
     ]
 };
-        chart_223e3d86d90640e4b13d8f7ec9c9c966.setOption(option_223e3d86d90640e4b13d8f7ec9c9c966);
+        chart_71c905b6f4c74eeab0fe71f909da43a5.setOption(option_71c905b6f4c74eeab0fe71f909da43a5);
     </script>
 </body>
 </html>
