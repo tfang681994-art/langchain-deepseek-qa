@@ -103,8 +103,8 @@ chart_html = bar.render_embed()  # 返回可在 HTML 中直接嵌入的 <div>+<s
 parts = []
 parts.append("<h2>各月销量对比（交互图）</h2>" + chart_html)
 parts.append("<h2>1. 原始数据</h2>" + with_seq(df))
-parts.append("<h2>2. 按商家汇总（总销量 / 总销售额）</h2>" + with_seq(by_shop))
-parts.append("<h2>3. 透视表：各月 × 商家 销量</h2>" + with_seq(pivot))
+parts.append("<h2>2. 按商家汇总（总销量 / 总销售额）</h2>" + with_seq(by_shop.reset_index()))
+parts.append("<h2>3. 透视表：各月 × 商家 销量</h2>" + pivot.reset_index().to_html(index=False))
 parts.append("<h2>4. 销售额 Top3</h2>" + with_seq(df.sort_values("销售额", ascending=False).head(3)))
 parts.append("<h2>5. 合并后（每行带该商家总销量）</h2>"
              + with_seq(merged[["月份", "商家", "品类", "销量", "该商家总销量"]]))
