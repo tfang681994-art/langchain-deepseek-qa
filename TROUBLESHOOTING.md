@@ -212,6 +212,125 @@ warnings.filterwarnings("ignore", message=".*IProgress not found.*")
 
 ---
 
+## 16. Chroma 在 Docker 挂载卷上无法创建数据库
+
+**现象**：`chromadb.errors.InternalError: error returned from database: (code: 14) unable to open database file`
+
+**原因**：`docker-compose.yml` 中 `vector_store` 被单独挂载（`./vector_store:/app/vector_store`），Chroma 的 Rust 引擎在挂载卷上创建数据库文件时失败。去掉单独挂载后，Chroma 通过 `.:/app` 挂载写入宿主机目录即可正常工作。
+
+**解决**：
+1. 从三个服务的 `volumes` 中移除 `./vector_store:/app/vector_store`
+2. 如果旧的 `vector_store` 目录已损坏（内部状态不一致），删除后重建会报 `FileExistsError`——这是因为 Chroma Rust 引擎有内部缓存状态冲突
+3. 改变量名（如 `vector_store` → `vectorstore`）可避开缓存冲突
+
+```yaml
+# 正确：不单独挂载 vector_store，让 Chroma 通过 .:/app 写入
+volumes:
+  - .:/app
+  - ./data:/app/data
+  - ./models:/app/models
+```
+
+## 17. 大文件淹没小文档——检索精度下降
+
+**现象**：435KB 试题文件（切分后 433 chunks）与 665B 员工手册、824B Python 教程共存时，小文档的问题（如"员工手册有哪些制度""Python 有哪些数据类型"）检索不到相关内容。
+
+**原因**：向量空间被大文件的 chunks 挤占，小文档的 chunks 在相似度排名中被推到很后面（如 Python 教程排第 162 名）。
+
+**解决**：
+1. **拆分大文件**：将 435KB 试题按 100 题/文件拆分为 `data/exam/exam_0001_0100.txt` ~ `exam_0901_1000.txt`（10 个文件，每个 ~60KB），大幅降低单文件 chunk 数
+2. **加大检索 k 值**：`RETRIEVAL_K=10`，`k=min(RETRIEVAL_K*20, 500)=200` 候选，确保小文档进入候选范围
+3. **放宽距离阈值**：`MAX_BEST_DISTANCE=1.2`（从 1.05 放宽），`MAX_DISTANCE_GAP=0.5`（从 0.35 放宽），允许更多结果通过
+4. **按来源去重**：每个文件最多保留 3 个 chunk，防止单文件占满结果
+
+**效果**：5 个测试问题全部正确（拆分前仅 3/5 通过）。
+
+## 18. Python 教程小文档被试题淹没（k 值不足）
+
+**现象**：拆分文件后 Python 教程仍在索引中，但 "Python 有哪些数据类型" 返回 0 条参考资料。
+
+**原因**：Python 教程仅 824 字（~2 chunks），在 434 个 chunks 中排第 162 名。`k=min(8*10, 500)=80` 不够取到第 162 名。
+
+**解决**：将 `RETRIEVAL_K` 从 8 调到 10，`k=min(10*20, 500)=200`，确保排名 162 的 Python 教程进入候选。
+
+**教训**：当大文件占比高时，k 值需要按「总 chunk 数 / 小文档 chunk 数」估算。434 chunks 中取 80 只覆盖前 18%，取 200 覆盖前 46%。
+
+---
+
+## 19. 检索精度调优方案参考
+
+RAG 检索精度由5层控制：切分策略 → Embedding 模型 → 向量检索 → 距离过滤 → LLM 生成。
+
+| 层 | 参数 | 当前值 | 作用 |
+|---|---|---|---|
+| 切分 | `chunk_size` | 500 字 | 每个片段多大 |
+| 切分 | `chunk_overlap` | 50 字 | 相邻片段重叠 |
+| Embedding | `bge-small-zh-v1.5` | — | 中文向量化质量 |
+| 检索 | `RETRIEVAL_K` | 10 | 返回前 N 个最相似片段 |
+| 检索 | `k`（候选数） | min(200, 500) | 实际查询的候选数 |
+| 过滤 | `MAX_BEST_DISTANCE` | 1.2 | 最佳匹配距离上限 |
+| 过滤 | `MAX_DISTANCE_GAP` | 0.5 | 最佳与最差的允许差距 |
+| 源去重 | 每文件最多 chunk 数 | 3 | 防止单文件占满结果 |
+
+### 已实施的方案（#17、#18）
+
+- A. 加大 k 值（`RETRIEVAL_K=10`，候选 `k=200`）
+- B. 放宽距离阈值（`MAX_BEST_DISTANCE=1.2`，`MAX_DISTANCE_GAP=0.5`）
+- F. 按来源去重（每个文件最多 3 chunk）
+- 拆分大文件（435KB → 10 个 ~60KB 文件）
+
+### 可进一步尝试的方案
+
+**C. 缩小 chunk_size**（当前 500 → 可试 300）
+
+```python
+text_splitter = RecursiveCharacterTextSplitter(chunk_size=300, chunk_overlap=50)
+```
+
+效果：片段更细，匹配更精确。代价：chunk 越小语义越碎片化，可能丢失上下文。适合文档内容密集、问题较具体的场景。
+
+**D. 多路召回（向量 + BM25 关键词检索）**
+
+当前只用向量检索（语义匹配）。多路召回同时跑向量检索和关键词检索，合并去重后送给 LLM。
+
+```
+用户问："Python 数据类型"
+  向量路 → 语义相似的 chunk → 可能命中"数据存储方式"（语义近但无关）
+  关键词路 → 包含"Python"+"数据类型"的 chunk → 精确命中 Python 教程
+  合并去重 → 精确结果
+```
+
+需要额外引入 BM25 检索器（如 `rank_bm25` 库），实现较复杂，但对关键词明确的问题效果显著。
+
+**E. 重排序（Reranker）**
+
+```
+当前：检索 → 距离过滤 → 直接送给 LLM
+加 Reranker：检索 → 距离过滤 → Reranker 模型重排 → 送 LLM
+```
+
+用专门的交叉编码器模型（如 `bge-reranker-base`）对候选 chunk 逐个打分，比向量距离更准确，能过滤掉"看起来相关但实际无关"的内容。代价：多一次模型调用，延迟增加 100-500ms。
+
+**G. 元数据过滤**
+
+为每个 chunk 添加元数据标签（如 `source_type: "exam"` 或 `source_type: "handbook"`），查询时按标签过滤。适合用户明确知道要查哪类文档的场景。
+
+```python
+vectorstore.similarity_search(query, filter={"source_type": "handbook"})
+```
+
+### 推荐优先级
+
+| 场景 | 推荐方案 | 实现成本 | 运行成本 |
+|------|----------|----------|----------|
+| 快速见效（已实施） | A + B + F + 拆分文件 | 低（改参数+拆文件） | k=200，token 费用略增 |
+| 关键词查询精度差 | D（多路召回 BM25） | 中（需引入 rank_bm25） | 低（CPU 计算，无额外 API） |
+| 语义匹配有假阳性 | E（Reranker 重排序） | 中（需引入 reranker 模型） | 中（多一次模型推理，100-500ms） |
+| 文档内容密集 | C（缩小 chunk_size） | 低（改一个参数） | chunk 数增多，token 费用增加 |
+| 用户按文档类型查询 | G（元数据过滤） | 中（需改索引逻辑加标签） | 低（过滤在检索层完成） |
+
+---
+
 ## 常用命令速查（PowerShell 7 / pwsh）
 
 ```powershell
@@ -224,8 +343,9 @@ pwsh -Command "docker compose up"
 # 跑端到端测试
 pwsh -Command "docker compose run --rm qa-app python test_qa.py"
 
-# 新增文档后重建向量库
-# 删除 vector_store/index.* 后重新运行
+# 新增文档后自动增量索引（无需手动操作）
+# 删除 vector_store 目录仅在更换 embedding 模型或切分策略时需要
+pwsh -Command "Remove-Item -Recurse -Force vectorstore"
 ```
 
 - 默认使用 PowerShell 7（pwsh）执行构建/运行命令；Windows PowerShell 5.1 管道传中文会乱码。

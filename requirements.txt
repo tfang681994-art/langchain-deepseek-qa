@@ -1,5 +1,6 @@
 # langchain 生态锁定（精确版本，避免大版本 breaking change）
 langchain-deepseek==1.1.0
+langchain
 langchain-core==1.6.0
 langchain-community==0.4.2
 langchain-text-splitters==1.1.2
@@ -12,6 +13,13 @@ fastembed
 onnxruntime
 python-dotenv
 pypdf
+docx2txt
 streamlit
 jupyterlab
 sqlalchemy
+
+# 数据分析 demo 依赖（pandas-demo / pyecharts-demo / sql-demo 查看器）
+pandas
+openpyxl
+pyecharts
+sqlite-web

@@ -12,7 +12,6 @@ services:
     volumes:
       - .:/app
       - ./data:/app/data
-      - ./vector_store:/app/vector_store
       - ./models:/app/models
     command: python main.py
     stdin_open: true
@@ -31,7 +30,6 @@ services:
     volumes:
       - .:/app
       - ./data:/app/data
-      - ./vector_store:/app/vector_store
       - ./models:/app/models
     ports:
       - "8501:8501"
@@ -50,7 +48,6 @@ services:
     volumes:
       - .:/app
       - ./data:/app/data
-      - ./vector_store:/app/vector_store
       - ./models:/app/models
     ports:
       - "8888:8888"

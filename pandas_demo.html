@@ -1,0 +1,561 @@
+<!DOCTYPE html><html lang='zh-CN'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Pandas Demo</title><style>
+:root{--primary:#4f46e5;--bg:#f1f5f9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#1e293b;
+     font-family:system-ui,'Microsoft YaHei',sans-serif}
+.header{background:linear-gradient(135deg,#4f46e5,#06b6d4);color:#fff;padding:34px 24px}
+.header h1{margin:0;font-size:28px;font-weight:700}
+.header p{margin:8px 0 0;opacity:.85;font-size:14px}
+.wrap{max-width:960px;margin:24px auto;padding:0 16px}
+.card{background:#fff;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.06);
+      padding:20px 24px;margin-bottom:20px}
+.card h2{margin:0 0 14px;color:var(--primary);font-size:18px;
+        border-left:4px solid var(--primary);padding-left:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #e2e8f0}
+thead th{background:#eef2ff;color:#3730a3;font-weight:600}
+tbody tr:nth-child(even){background:#f8fafc}
+tbody tr:hover{background:#e0e7ff}
+.footer{text-align:center;color:#94a3b8;font-size:13px;padding:24px}
+</style></head><body><div class='header'><h1>Pandas 销售数据分析报告</h1><p>由 pandas + pyecharts 自动生成</p></div><div class='wrap'><div class='card'><h2>各月销量对比（交互图）</h2><!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Awesome-pyecharts</title>
+                <script type="text/javascript" src="https://assets.pyecharts.org/assets/v6/echarts.min.js"></script>
+
+    
+</head>
+<body >
+    <div id="a4fd916e37804bdeb9d660d15397ed7e" class="chart-container" style="width:900px; height:500px; "></div>
+    <script>
+        var chart_a4fd916e37804bdeb9d660d15397ed7e = echarts.init(
+            document.getElementById('a4fd916e37804bdeb9d660d15397ed7e'), 'white', {renderer: 'canvas', locale: 'ZH'});
+        var option_a4fd916e37804bdeb9d660d15397ed7e = {
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "bar",
+            "name": "\u5546\u5bb6A",
+            "legendHoverLink": true,
+            "data": [
+                210,
+                110,
+                130
+            ],
+            "realtimeSort": false,
+            "showBackground": false,
+            "stackStrategy": "samesign",
+            "cursor": "pointer",
+            "barWidth": "25%",
+            "barMinHeight": 0,
+            "barCategoryGap": "20%",
+            "barGap": "30%",
+            "large": false,
+            "largeThreshold": 400,
+            "seriesLayoutBy": "column",
+            "datasetIndex": 0,
+            "clip": true,
+            "zlevel": 0,
+            "z": 2,
+            "label": {
+                "show": true,
+                "position": "top",
+                "color": "#333",
+                "margin": 8,
+                "formatter": "{c}",
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "itemStyle": {
+                "borderColor": "#312e81",
+                "opacity": 0.9
+            },
+            "rippleEffect": {
+                "show": true,
+                "brushType": "stroke",
+                "scale": 2.5,
+                "period": 4
+            }
+        },
+        {
+            "type": "bar",
+            "name": "\u5546\u5bb6B",
+            "legendHoverLink": true,
+            "data": [
+                80,
+                165,
+                193
+            ],
+            "realtimeSort": false,
+            "showBackground": false,
+            "stackStrategy": "samesign",
+            "cursor": "pointer",
+            "barWidth": "25%",
+            "barMinHeight": 0,
+            "barCategoryGap": "20%",
+            "barGap": "30%",
+            "large": false,
+            "largeThreshold": 400,
+            "seriesLayoutBy": "column",
+            "datasetIndex": 0,
+            "clip": true,
+            "zlevel": 0,
+            "z": 2,
+            "label": {
+                "show": true,
+                "position": "top",
+                "color": "#333",
+                "margin": 8,
+                "formatter": "{c}",
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "itemStyle": {
+                "borderColor": "#312e81",
+                "opacity": 0.9
+            },
+            "rippleEffect": {
+                "show": true,
+                "brushType": "stroke",
+                "scale": 2.5,
+                "period": 4
+            }
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "\u5546\u5bb6A",
+                "\u5546\u5bb6B"
+            ],
+            "selected": {},
+            "show": true,
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "axis",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "shadow"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "xAxis": [
+        {
+            "name": "\u6708\u4efd",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "axisLabel": {
+                "show": true,
+                "color": "#666",
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0,
+            "data": [
+                "1\u6708",
+                "2\u6708",
+                "3\u6708"
+            ]
+        }
+    ],
+    "yAxis": [
+        {
+            "name": "\u9500\u91cf",
+            "show": true,
+            "scale": false,
+            "nameLocation": "end",
+            "nameGap": 15,
+            "nameTruncate": {},
+            "nameMoveOverlap": true,
+            "inverse": false,
+            "offset": 0,
+            "splitNumber": 5,
+            "minInterval": 0,
+            "silent": false,
+            "triggerEvent": false,
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false,
+                    "type": "dashed",
+                    "color": "#eee"
+                }
+            },
+            "animation": true,
+            "animationThreshold": 2000,
+            "animationDuration": 1000,
+            "animationEasing": "cubicOut",
+            "animationDelay": 0,
+            "animationDurationUpdate": 300,
+            "animationEasingUpdate": "cubicOut",
+            "animationDelayUpdate": 0
+        }
+    ],
+    "color": [
+        "#4f46e5",
+        "#06b6d4"
+    ],
+    "title": [
+        {
+            "show": true,
+            "text": "\u5404\u6708\u9500\u91cf\u5bf9\u6bd4\uff08\u6309\u5546\u5bb6\uff09",
+            "target": "blank",
+            "subtarget": "blank",
+            "left": "center",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false
+        }
+    ]
+};
+        chart_a4fd916e37804bdeb9d660d15397ed7e.setOption(option_a4fd916e37804bdeb9d660d15397ed7e);
+    </script>
+</body>
+</html>
+</div><div class='card'><h2>1. 原始数据</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>序号</th>
+      <th>月份</th>
+      <th>商家</th>
+      <th>品类</th>
+      <th>销量</th>
+      <th>单价</th>
+      <th>销售额</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>1月</td>
+      <td>商家A</td>
+      <td>衬衫</td>
+      <td>120</td>
+      <td>50</td>
+      <td>6000</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>1月</td>
+      <td>商家A</td>
+      <td>裤子</td>
+      <td>90</td>
+      <td>80</td>
+      <td>7200</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>1月</td>
+      <td>商家B</td>
+      <td>衬衫</td>
+      <td>80</td>
+      <td>50</td>
+      <td>4000</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>2月</td>
+      <td>商家A</td>
+      <td>裤子</td>
+      <td>110</td>
+      <td>50</td>
+      <td>5500</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>2月</td>
+      <td>商家B</td>
+      <td>衬衫</td>
+      <td>95</td>
+      <td>80</td>
+      <td>7600</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>2月</td>
+      <td>商家B</td>
+      <td>裤子</td>
+      <td>70</td>
+      <td>80</td>
+      <td>5600</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>3月</td>
+      <td>商家A</td>
+      <td>衬衫</td>
+      <td>130</td>
+      <td>50</td>
+      <td>6500</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>3月</td>
+      <td>商家B</td>
+      <td>衬衫</td>
+      <td>105</td>
+      <td>50</td>
+      <td>5250</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>3月</td>
+      <td>商家B</td>
+      <td>裤子</td>
+      <td>88</td>
+      <td>80</td>
+      <td>7040</td>
+    </tr>
+  </tbody>
+</table></div><div class='card'><h2>2. 按商家汇总（总销量 / 总销售额）</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>序号</th>
+      <th>商家</th>
+      <th>总销量</th>
+      <th>总销售额</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>商家A</td>
+      <td>450</td>
+      <td>25200</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>商家B</td>
+      <td>438</td>
+      <td>29490</td>
+    </tr>
+  </tbody>
+</table></div><div class='card'><h2>3. 透视表：各月 × 商家 销量</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>商家</th>
+      <th>月份</th>
+      <th>商家A</th>
+      <th>商家B</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th></th>
+      <td>1月</td>
+      <td>210</td>
+      <td>80</td>
+    </tr>
+    <tr>
+      <th></th>
+      <td>2月</td>
+      <td>110</td>
+      <td>165</td>
+    </tr>
+    <tr>
+      <th></th>
+      <td>3月</td>
+      <td>130</td>
+      <td>193</td>
+    </tr>
+  </tbody>
+</table></div><div class='card'><h2>4. 销售额 Top3</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>序号</th>
+      <th>月份</th>
+      <th>商家</th>
+      <th>品类</th>
+      <th>销量</th>
+      <th>单价</th>
+      <th>销售额</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>2月</td>
+      <td>商家B</td>
+      <td>衬衫</td>
+      <td>95</td>
+      <td>80</td>
+      <td>7600</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>1月</td>
+      <td>商家A</td>
+      <td>裤子</td>
+      <td>90</td>
+      <td>80</td>
+      <td>7200</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>3月</td>
+      <td>商家B</td>
+      <td>裤子</td>
+      <td>88</td>
+      <td>80</td>
+      <td>7040</td>
+    </tr>
+  </tbody>
+</table></div><div class='card'><h2>5. 合并后（每行带该商家总销量）</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>序号</th>
+      <th>月份</th>
+      <th>商家</th>
+      <th>品类</th>
+      <th>销量</th>
+      <th>该商家总销量</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>1月</td>
+      <td>商家A</td>
+      <td>衬衫</td>
+      <td>120</td>
+      <td>450</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>1月</td>
+      <td>商家A</td>
+      <td>裤子</td>
+      <td>90</td>
+      <td>450</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>1月</td>
+      <td>商家B</td>
+      <td>衬衫</td>
+      <td>80</td>
+      <td>438</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>2月</td>
+      <td>商家A</td>
+      <td>裤子</td>
+      <td>110</td>
+      <td>450</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>2月</td>
+      <td>商家B</td>
+      <td>衬衫</td>
+      <td>95</td>
+      <td>438</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>2月</td>
+      <td>商家B</td>
+      <td>裤子</td>
+      <td>70</td>
+      <td>438</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>3月</td>
+      <td>商家A</td>
+      <td>衬衫</td>
+      <td>130</td>
+      <td>450</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>3月</td>
+      <td>商家B</td>
+      <td>衬衫</td>
+      <td>105</td>
+      <td>438</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>3月</td>
+      <td>商家B</td>
+      <td>裤子</td>
+      <td>88</td>
+      <td>438</td>
+    </tr>
+  </tbody>
+</table></div></div><div class='footer'>Pandas Demo Report · 仅供演示</div></body></html>

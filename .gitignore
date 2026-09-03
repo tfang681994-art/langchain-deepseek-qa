@@ -17,3 +17,13 @@ data/
 
 # Jupyter
 .ipynb_checkpoints/
+
+# SQL demo 生成物
+sql-demo/sample.db
+
+# LangChain LLM 缓存
+llm_cache.db
+.llm_cache_fingerprint
+
+# Streamlit 对话历史
+chat_history.json

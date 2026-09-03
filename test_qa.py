@@ -11,7 +11,7 @@ load_dotenv()
 from langchain_community.embeddings import FastEmbedEmbeddings
 from langchain_deepseek import ChatDeepSeek
 
-from main import refresh_knowledge_base, create_qa_chain
+from main import refresh_knowledge_base, create_qa_pipeline
 
 
 def test_qa():
@@ -25,7 +25,6 @@ def test_qa():
     
     # 刷新知识库（自动检测更新）
     store = refresh_knowledge_base(embeddings)
-    retriever = store.as_retriever(search_kwargs={"k": 3})
 
     # 创建 LLM
     llm = ChatDeepSeek(
@@ -35,8 +34,7 @@ def test_qa():
         max_retries=2,
     )
 
-    # 创建问答链
-    chain = create_qa_chain(llm, retriever)
+    pipeline = create_qa_pipeline(llm, store)
 
     # 测试问题
     questions = [
@@ -53,8 +51,11 @@ def test_qa():
         print(f"\n{'='*50}")
         print(f"问题: {q}")
         try:
-            answer = chain.invoke(q)
+            result = pipeline.ask(q)
+            answer = result["answer"]
             print(f"回答: {answer}")
+            if result["docs"]:
+                print(f"参考来源: {len(result['docs'])} 条")
             if answer and len(answer) > 10:
                 passed += 1
                 print("✅ 通过")
@@ -67,6 +68,39 @@ def test_qa():
 
     print(f"\n{'='*50}")
     print(f"测试结果: {passed} 通过, {failed} 失败")
+    print(f"{'='*50}")
+
+    # 多轮对话：追问应结合上一轮上下文
+    print(f"\n{'='*50}")
+    print("多轮对话测试")
+    print(f"{'='*50}")
+    chat_history: list[tuple[str, str]] = []
+    turn1 = "Python 支持哪些数据类型？"
+    turn2 = "其中哪些是可变类型？"
+    try:
+        r1 = pipeline.ask(turn1, chat_history)
+        print(f"Q1: {turn1}")
+        print(f"A1: {r1['answer']}")
+        chat_history.extend([("user", turn1), ("assistant", r1["answer"])])
+        r2 = pipeline.ask(turn2, chat_history)
+        print(f"Q2: {turn2}")
+        print(f"A2: {r2['answer']}")
+        mutable_keywords = ("列表", "字典", "集合")
+        if r2["skipped_llm"]:
+            failed += 1
+            print("❌ 多轮失败：追问被短路")
+        elif any(k in r2["answer"] for k in mutable_keywords):
+            passed += 1
+            print("✅ 多轮通过")
+        else:
+            failed += 1
+            print("❌ 多轮失败：未识别可变类型")
+    except Exception as e:
+        failed += 1
+        print(f"❌ 多轮出错: {e}")
+
+    print(f"\n{'='*50}")
+    print(f"最终结果: {passed} 通过, {failed} 失败")
     print(f"{'='*50}")
     
     return failed == 0
