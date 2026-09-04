@@ -23,3 +23,7 @@ pandas
 openpyxl
 pyecharts
 sqlite-web
+
+# 多路召回依赖
+rank_bm25
+jieba
